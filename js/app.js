@@ -4,7 +4,7 @@ const tg=window.Telegram&&window.Telegram.WebApp;
 const KEY='lfw:v1';
 const app=document.getElementById('app'),overlay=document.getElementById('overlay');
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
-let state=load(),aura=null;
+let state=load(),aura=null,cleanups=[];
 
 function fresh(){return{now:Array(10).fill(5),want:Array(10).fill(8),wishes:Array.from({length:10},()=>[]),notes:Array(10).fill(''),seed:7,view:'aura',started:false,theme:'dark',palette:0,hue:0}}
 function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.now&&s.now.length===10)return Object.assign(fresh(),s)}catch(e){}return fresh()}
@@ -31,19 +31,59 @@ function goWheel(){location.hash='#wheel'}
 /* Экраны */
 function route(){
  if(aura){aura.dispose();aura=null}
+ cleanups.forEach(f=>f());cleanups=[];
  const hash=location.hash.replace('#','');
+ const im=hash.match(/^intro(\d)?$/);if(im){setBack(false);return intro(+(im[1]||0))}
  app.replaceChildren();window.scrollTo(0,0);
  if(/^s\d$/.test(hash)){setBack(true);return sphere(+hash[1])}
  setBack(false);
  if(hash==='wheel'||(state.started&&!hash))return wheel();
  return intro();
 }
-function intro(){
- app.append(h('div',{class:'screen intro'},
-  h('img',{class:'art',src:'assets/dragon.jpg',alt:'Дракон охраняет замок'}),
-  h('div',{class:'in'},h('h1',null,'колесо жизненной фортуны'),
-   h('p',null,'Внутри каждой из нас дремлет древняя сила. Посмотри на свою жизнь целиком и собери карту желаний.'),
-   h('button',{onclick:()=>{state.started=true;save();goWheel()}},'Разбудить дракона'))));
+function sparkles(cv){
+ const dpr=2,W=cv.clientWidth||320,H=cv.clientHeight||420;cv.width=W*dpr;cv.height=H*dpr;const ctx=cv.getContext('2d');ctx.scale(dpr,dpr);
+ const cols=['255,222,150','255,190,210','255,255,255','190,170,255'];
+ const mk=()=>({x:W*(.2+Math.random()*.6),y:H*(.55+Math.random()*.4),vy:8+Math.random()*16,ph:Math.random()*6.28,r:.8+Math.random()*1.8,life:0,max:3000+Math.random()*3500,c:cols[Math.random()*4|0]});
+ let ps=Array.from({length:30},()=>{const p=mk();p.life=Math.random()*p.max;return p}),raf=0,last=performance.now();
+ const frame=now=>{const dt=Math.min(60,now-last);last=now;ctx.clearRect(0,0,W,H);
+  for(const p of ps){p.life+=dt;if(p.life>p.max)Object.assign(p,mk());const k=p.life/p.max;p.y-=p.vy*dt/1000;p.x+=Math.sin(p.life/700+p.ph)*.18;
+   const al=Math.sin(Math.PI*k)*(.55+.45*Math.sin(p.life/180+p.ph));ctx.fillStyle=`rgba(${p.c},${Math.max(0,al).toFixed(3)})`;ctx.shadowColor=`rgba(${p.c},.9)`;ctx.shadowBlur=8;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,6.283);ctx.fill()}
+  raf=requestAnimationFrame(frame)};
+ if(!reduced)raf=requestAnimationFrame(frame);
+ cleanups.push(()=>cancelAnimationFrame(raf));
+}
+const STEPS=[
+ null,
+ {t:'как это устроено',p:['Десять сфер твоей жизни. Среди них жизненная энергия: она про твои силы и тепло, а не про достижения и «надо».','Для каждой сферы отметь, как есть сейчас и как тебе хотелось бы. Здесь нет правильных ответов и нормы, на которую нужно равняться.']},
+ {t:'аура и колесо',p:['Оценки собираются в твою ауру: чем больше сил в сфере, тем дальше она тянется. Это ты, и у твоей ауры свой узор.','Переключайся между аурой и колесом-диаграммой, выбирай палитру и сдвигай оттенок.']},
+ {t:'карта желаний',p:['В каждой сфере добавляй картинки того, чего тебе хочется, и пиши, что для тебя важно.','Всё собирается на одном листе: аура в центре, желания вокруг. Его можно сохранить и распечатать. Данные остаются только на твоём устройстве.']}
+];
+function stepVisual(n){
+ const box=h('div',{class:'vis'});
+ if(n===1){const c=paletteHex(0,0);let s='<svg viewBox="0 0 200 200" role="img" aria-label="Десять сфер по кругу" style="width:200px;height:200px"><g class="spin">';
+  c.forEach((col,i)=>{const a=-Math.PI/2+i*Math.PI/5;s+=`<circle cx="${100+70*Math.cos(a)}" cy="${100+70*Math.sin(a)}" r="${i===0?17:12}" fill="${col}" fill-opacity=".92"><animate attributeName="r" values="${i===0?17:12};${i===0?20:14.5};${i===0?17:12}" dur="${3+i*.3}s" repeatCount="indefinite"/></circle>`});
+  box.innerHTML=s+'</g></svg>'}
+ else if(n===2){const a=createAura(240,reduced);box.append(a.el);a.update([7,8,5,6,9,4,5,6,4,8],paletteLab(state.palette,state.hue),11,state.theme!=='light');cleanups.push(()=>a.dispose())}
+ else if(n===3){box.innerHTML='<div class="polas"><i style="--x:-42px;--r:-9deg;--c1:#FB4D00;--c2:#7A5CFF"></i><i style="--x:0px;--r:3deg;--c1:#3AC8F0;--c2:#D26BFF"></i><i style="--x:42px;--r:12deg;--c1:#FF8FB1;--c2:#FFC24D"></i></div>'}
+ return box}
+function intro(step){
+ step=step||0;
+ if(step===0){
+  const cv=h('canvas',{class:'sp','aria-hidden':'true'});
+  app.append(h('div',{class:'screen intro'},
+   h('div',{class:'art'},h('img',{src:'assets/dragon.jpg',alt:'Дракон охраняет замок'}),h('div',{class:'sheen'}),cv),
+   h('div',{class:'in'},h('h1',null,'колесо жизненной фортуны'),
+    h('p',null,'Внутри каждой из нас дремлет древняя сила. Посмотри на свою жизнь целиком и собери карту желаний.'),
+    h('button',{onclick:()=>{location.hash='#intro1'}},'Дальше'),
+    h('button',{class:'text',onclick:()=>{state.started=true;save();goWheel()}},'Пропустить'))));
+  sparkles(cv);return}
+ const st=STEPS[step],last=step===STEPS.length-1;
+ const dots=h('div',{class:'dots','aria-hidden':'true'},STEPS.map((_,i)=>h('span',{class:i===step?'on':''})));
+ app.append(h('div',{class:'screen guide'},
+  stepVisual(step),h('h1',null,st.t),h('div',{class:'txt'},st.p.map(t=>h('p',null,t))),
+  h('div',{class:'spacer'}),dots,
+  h('button',{onclick:()=>{if(last){state.started=true;save();goWheel()}else location.hash='#intro'+(step+1)}},last?'Начать':'Дальше'),
+  h('button',{class:'text',onclick:()=>{location.hash=step===1?'#intro':'#intro'+(step-1)}},'Назад')));
 }
 function wheel(){
  const size=Math.min(440,innerWidth-8);
@@ -74,7 +114,7 @@ function wheel(){
   h('div',{class:'head'},h('h2',null,'моё колесо'),tb),seg,viz,
   h('div',{style:'display:flex;justify-content:center'},shuf),pal,list,
   h('button',{onclick:()=>buildMap(state.theme==='light'?'light':'dark')},'Собрать карту желаний'),
-  h('div',{style:'display:flex;justify-content:center'},rb)));
+  h('div',{style:'display:flex;justify-content:center;gap:8px'},h('button',{class:'text',onclick:()=>{location.hash='#intro'}},'Как это работает'),rb)));
  paintPal();paintList();drawViz();
 }
 function sphere(i){
