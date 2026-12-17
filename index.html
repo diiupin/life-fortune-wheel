@@ -4,15 +4,17 @@
 <meta charset="utf-8">
 <title>Колесо жизненной фортуны</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<meta name="theme-color" content="#FFFBF7">
+<meta name="theme-color" content="#0B0A1A" id="tc">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&display=swap">
 <link rel="stylesheet" href="css/style.css">
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script>try{var s=JSON.parse(localStorage.getItem("lfw:v1"));document.documentElement.dataset.theme=(s&&s.theme)||"dark"}catch(e){document.documentElement.dataset.theme="dark"}</script>
 </head>
 <body>
 <div id="app"></div>
 <div id="overlay" class="overlay" hidden></div>
+<script src="js/sky.js"></script>
 <script src="js/aura.js"></script>
 <script src="js/app.js"></script>
 </body>

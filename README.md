@@ -5,7 +5,10 @@
 Это обычные статические файлы (HTML, CSS, JS), сборка не нужна. Данные хранятся на устройстве пользователя, сервера нет.
 
 ## Файлы
-- `index.html`, `css/style.css`, `js/aura.js` (аура и колесо), `js/app.js` (экраны)
+- `index.html`, `css/style.css`
+- `js/aura.js` — аура (WebGL2, анимированная; запасной статичный режим), палитры, колесо-диаграмма
+- `js/sky.js` — звёздное небо (мерцание и падающие звёзды)
+- `js/app.js` — экраны, тёмная/светлая тема, карта желаний A4
 - `assets/dragon.jpg` — иллюстрация знакомства
 - `assets/fonts/Sexsmith.woff` — шрифт заголовков (из материалов Design University)
 
@@ -14,5 +17,3 @@
 
 ## Публикация
 GitHub Pages: Settings → Pages → Source: «Deploy from a branch», ветка `main`, папка `/ (root)`. Адрес вида `https://<логин>.github.io/life-fortune-wheel/` вставляется в @BotFather (`/newapp` или кнопка меню бота).
-
-<!-- build trigger -->
