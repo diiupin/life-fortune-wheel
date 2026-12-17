@@ -54,7 +54,7 @@ function slideVisual(n){
   c.forEach((col,i)=>{const a=-Math.PI/2+i*Math.PI/5;s+=`<circle cx="${100+70*Math.cos(a)}" cy="${100+70*Math.sin(a)}" r="${i===0?17:12}" fill="${col}"><animate attributeName="r" values="${i===0?17:12};${i===0?20:14.5};${i===0?17:12}" dur="${3+i*.3}s" repeatCount="indefinite"/></circle>`});
   box.innerHTML=s+'</g></svg>'}
  else if(n===2)aura1(220,[7,8,5,6,9,4,5,6,4,8],11);
- else box.innerHTML='<div class="polas"><i style="--x:-42px;--r:-9deg;--c1:#FB4D00;--c2:#7A5CFF"></i><i style="--x:0px;--r:3deg;--c1:#3AC8F0;--c2:#D26BFF"></i><i style="--x:42px;--r:12deg;--c1:#FF8FB1;--c2:#FFC24D"></i></div>';
+ else box.innerHTML='<div class="polas"><i style="--x:-48px;--r:-9deg;--c1:#FF8A5C;--c2:#CDB8E6;--g:#ff8a5c40"></i><i style="--x:0px;--r:3deg;--c1:#9CC7EE;--c2:#CDB8E6;--g:#9cc7ee40"></i><i style="--x:48px;--r:12deg;--c1:#E07A9A;--c2:#FFB38A;--g:#e07a9a40"></i></div>';
  return box}
 function intro(){
  const slider=h('div',{class:'slider',tabindex:'0',role:'group','aria-label':'Знакомство, листай влево и вправо'});
