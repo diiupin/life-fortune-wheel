@@ -33,57 +33,43 @@ function route(){
  if(aura){aura.dispose();aura=null}
  cleanups.forEach(f=>f());cleanups=[];
  const hash=location.hash.replace('#','');
- const im=hash.match(/^intro(\d)?$/);if(im){setBack(false);return intro(+(im[1]||0))}
+ if(hash==='intro'){setBack(false);return intro()}
  app.replaceChildren();window.scrollTo(0,0);
  if(/^s\d$/.test(hash)){setBack(true);return sphere(+hash[1])}
  setBack(false);
  if(hash==='wheel'||(state.started&&!hash))return wheel();
  return intro();
 }
-function sparkles(cv){
- const dpr=2,W=cv.clientWidth||320,H=cv.clientHeight||420;cv.width=W*dpr;cv.height=H*dpr;const ctx=cv.getContext('2d');ctx.scale(dpr,dpr);
- const cols=['255,222,150','255,190,210','255,255,255','190,170,255'];
- const mk=()=>({x:W*(.2+Math.random()*.6),y:H*(.55+Math.random()*.4),vy:8+Math.random()*16,ph:Math.random()*6.28,r:.8+Math.random()*1.8,life:0,max:3000+Math.random()*3500,c:cols[Math.random()*4|0]});
- let ps=Array.from({length:30},()=>{const p=mk();p.life=Math.random()*p.max;return p}),raf=0,last=performance.now();
- const frame=now=>{const dt=Math.min(60,now-last);last=now;ctx.clearRect(0,0,W,H);
-  for(const p of ps){p.life+=dt;if(p.life>p.max)Object.assign(p,mk());const k=p.life/p.max;p.y-=p.vy*dt/1000;p.x+=Math.sin(p.life/700+p.ph)*.18;
-   const al=Math.sin(Math.PI*k)*(.55+.45*Math.sin(p.life/180+p.ph));ctx.fillStyle=`rgba(${p.c},${Math.max(0,al).toFixed(3)})`;ctx.shadowColor=`rgba(${p.c},.9)`;ctx.shadowBlur=8;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,6.283);ctx.fill()}
-  raf=requestAnimationFrame(frame)};
- if(!reduced)raf=requestAnimationFrame(frame);
- cleanups.push(()=>cancelAnimationFrame(raf));
-}
-const STEPS=[
- null,
+const SLIDES=[
+ {t:'колесо жизненной фортуны',p:['Внутри каждой из нас дремлет древняя сила. Посмотри на свою жизнь целиком и собери карту желаний.']},
  {t:'как это устроено',p:['Десять сфер твоей жизни. Среди них жизненная энергия: она про твои силы и тепло, а не про достижения и «надо».','Для каждой сферы отметь, как есть сейчас и как тебе хотелось бы. Здесь нет правильных ответов и нормы, на которую нужно равняться.']},
  {t:'аура и колесо',p:['Оценки собираются в твою ауру: чем больше сил в сфере, тем дальше она тянется. Это ты, и у твоей ауры свой узор.','Переключайся между аурой и колесом-диаграммой, выбирай палитру и сдвигай оттенок.']},
  {t:'карта желаний',p:['В каждой сфере добавляй картинки того, чего тебе хочется, и пиши, что для тебя важно.','Всё собирается на одном листе: аура в центре, желания вокруг. Его можно сохранить и распечатать. Данные остаются только на твоём устройстве.']}
 ];
-function stepVisual(n){
+function slideVisual(n){
  const box=h('div',{class:'vis'});
- if(n===1){const c=paletteHex(0,0);let s='<svg viewBox="0 0 200 200" role="img" aria-label="Десять сфер по кругу" style="width:200px;height:200px"><g class="spin">';
-  c.forEach((col,i)=>{const a=-Math.PI/2+i*Math.PI/5;s+=`<circle cx="${100+70*Math.cos(a)}" cy="${100+70*Math.sin(a)}" r="${i===0?17:12}" fill="${col}" fill-opacity=".92"><animate attributeName="r" values="${i===0?17:12};${i===0?20:14.5};${i===0?17:12}" dur="${3+i*.3}s" repeatCount="indefinite"/></circle>`});
+ const aura1=(sz,vals,seed)=>{const a=createAura(sz,reduced);box.append(a.el);a.update(vals,paletteLab(state.palette,state.hue),seed,state.theme!=='light');cleanups.push(()=>a.dispose())};
+ if(n===0)aura1(Math.min(300,innerWidth-40),[7,8,6,6,9,5,5,7,6,8],7);
+ else if(n===1){const c=paletteHex(0,0);let s='<svg viewBox="0 0 200 200" role="img" aria-label="Десять сфер по кругу" style="width:200px;height:200px"><g class="spin">';
+  c.forEach((col,i)=>{const a=-Math.PI/2+i*Math.PI/5;s+=`<circle cx="${100+70*Math.cos(a)}" cy="${100+70*Math.sin(a)}" r="${i===0?17:12}" fill="${col}"><animate attributeName="r" values="${i===0?17:12};${i===0?20:14.5};${i===0?17:12}" dur="${3+i*.3}s" repeatCount="indefinite"/></circle>`});
   box.innerHTML=s+'</g></svg>'}
- else if(n===2){const a=createAura(240,reduced);box.append(a.el);a.update([7,8,5,6,9,4,5,6,4,8],paletteLab(state.palette,state.hue),11,state.theme!=='light');cleanups.push(()=>a.dispose())}
- else if(n===3){box.innerHTML='<div class="polas"><i style="--x:-42px;--r:-9deg;--c1:#FB4D00;--c2:#7A5CFF"></i><i style="--x:0px;--r:3deg;--c1:#3AC8F0;--c2:#D26BFF"></i><i style="--x:42px;--r:12deg;--c1:#FF8FB1;--c2:#FFC24D"></i></div>'}
+ else if(n===2)aura1(220,[7,8,5,6,9,4,5,6,4,8],11);
+ else box.innerHTML='<div class="polas"><i style="--x:-42px;--r:-9deg;--c1:#FB4D00;--c2:#7A5CFF"></i><i style="--x:0px;--r:3deg;--c1:#3AC8F0;--c2:#D26BFF"></i><i style="--x:42px;--r:12deg;--c1:#FF8FB1;--c2:#FFC24D"></i></div>';
  return box}
-function intro(step){
- step=step||0;
- if(step===0){
-  const cv=h('canvas',{class:'sp','aria-hidden':'true'});
-  app.append(h('div',{class:'screen intro'},
-   h('div',{class:'art'},h('img',{src:'assets/dragon.jpg',alt:'Дракон охраняет замок'}),h('div',{class:'sheen'}),cv),
-   h('div',{class:'in'},h('h1',null,'колесо жизненной фортуны'),
-    h('p',null,'Внутри каждой из нас дремлет древняя сила. Посмотри на свою жизнь целиком и собери карту желаний.'),
-    h('button',{onclick:()=>{location.hash='#intro1'}},'Дальше'),
-    h('button',{class:'text',onclick:()=>{state.started=true;save();goWheel()}},'Пропустить'))));
-  sparkles(cv);return}
- const st=STEPS[step],last=step===STEPS.length-1;
- const dots=h('div',{class:'dots','aria-hidden':'true'},STEPS.map((_,i)=>h('span',{class:i===step?'on':''})));
- app.append(h('div',{class:'screen guide'},
-  stepVisual(step),h('h1',null,st.t),h('div',{class:'txt'},st.p.map(t=>h('p',null,t))),
-  h('div',{class:'spacer'}),dots,
-  h('button',{onclick:()=>{if(last){state.started=true;save();goWheel()}else location.hash='#intro'+(step+1)}},last?'Начать':'Дальше'),
-  h('button',{class:'text',onclick:()=>{location.hash=step===1?'#intro':'#intro'+(step-1)}},'Назад')));
+function intro(){
+ const slider=h('div',{class:'slider',tabindex:'0',role:'group','aria-label':'Знакомство, листай влево и вправо'});
+ SLIDES.forEach((st,i)=>slider.append(h('section',{class:'slide','aria-label':'Слайд '+(i+1)+' из '+SLIDES.length},slideVisual(i),h('h1',null,st.t),h('div',{class:'txt'},st.p.map(t=>h('p',null,t))))));
+ const dots=h('div',{class:'dots','aria-hidden':'true'},SLIDES.map(()=>h('span',null)));
+ const next=h('button',null,'Дальше'),sec=h('button',{class:'text'},'Пропустить');
+ let idx=0;
+ const go=i=>{i=Math.max(0,Math.min(SLIDES.length-1,i));slider.scrollTo({left:i*slider.clientWidth,behavior:reduced?'auto':'smooth'})};
+ const paint=()=>{[...dots.children].forEach((d,i)=>d.className=i===idx?'on':'');next.textContent=idx===SLIDES.length-1?'Начать':'Дальше';sec.textContent=idx===0?'Пропустить':'Назад'};
+ const finish=()=>{state.started=true;save();goWheel()};
+ slider.addEventListener('scroll',()=>{const i=Math.round(slider.scrollLeft/slider.clientWidth);if(i!==idx){idx=i;paint()}},{passive:true});
+ slider.addEventListener('keydown',e=>{if(e.key==='ArrowRight')go(idx+1);if(e.key==='ArrowLeft')go(idx-1)});
+ next.addEventListener('click',()=>idx===SLIDES.length-1?finish():go(idx+1));
+ sec.addEventListener('click',()=>idx===0?finish():go(idx-1));
+ app.append(h('div',{class:'screen intro'},slider,h('div',{class:'foot'},dots,next,sec)));paint();
 }
 function wheel(){
  const size=Math.min(440,innerWidth-8);
