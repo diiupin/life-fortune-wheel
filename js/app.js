@@ -5,6 +5,8 @@ const KEY='lfw:v1';
 const app=document.getElementById('app'),overlay=document.getElementById('overlay');
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let state=load(),aura=null,cleanups=[];
+try{history.scrollRestoration='manual'}catch(e){}
+const toTop=()=>{window.scrollTo(0,0);document.documentElement.scrollTop=0;document.body.scrollTop=0};
 
 function fresh(){return{now:Array(10).fill(5),want:Array(10).fill(8),wishes:Array.from({length:10},()=>[]),notes:Array(10).fill(''),seed:7,view:'aura',started:false,theme:'dark',palette:0,hue:0}}
 function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.now&&s.now.length===10)return Object.assign(fresh(),s)}catch(e){}return fresh()}
@@ -33,8 +35,8 @@ function route(){
  if(aura){aura.dispose();aura=null}
  cleanups.forEach(f=>f());cleanups=[];
  const hash=location.hash.replace('#','');
+ app.replaceChildren();toTop();requestAnimationFrame(toTop);setTimeout(toTop,60);
  if(hash==='intro'){setBack(false);return intro()}
- app.replaceChildren();window.scrollTo(0,0);
  if(/^s\d$/.test(hash)){setBack(true);return sphere(+hash[1])}
  setBack(false);
  if(hash==='wheel'||(state.started&&!hash))return wheel();
@@ -94,7 +96,7 @@ function wheel(){
  pal.append(h('div',{class:'field'},h('label',{for:'hue'},'Оттенок ауры',h('b',null,'')),hue),chips,nm);
  const refresh=()=>{paintPal();paintList();if(aura)aura.update(state.now,labs(),state.seed,state.theme!=='light');else drawViz()};
  const shuf=h('button',{class:'text',onclick:()=>{state.seed=Math.floor(Math.random()*1e6);save();drawViz()}},'Другой узор');
- let reset=false;const rb=h('button',{class:'text',onclick:()=>{if(!reset){reset=true;rb.textContent='Точно удалить всё? Нажми ещё раз';return}const th=state.theme;state=fresh();state.theme=th;state.started=true;save();route()}},'Начать заново');
+ let reset=false;const rb=h('button',{class:'text',onclick:()=>{if(!reset){reset=true;rb.textContent='Точно удалить всё? Нажми ещё раз';return}const th2=state.theme;state=fresh();state.theme=th2;state.started=false;try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}if(location.hash==='#intro')route();else location.hash='#intro'}},'Начать заново');
  const tb=h('button',{class:'text',onclick:()=>{state.theme=state.theme==='light'?'dark':'light';save();applyTheme();tb.textContent=state.theme==='light'?'тёмная тема':'светлая тема';drawViz();paintList()}},state.theme==='light'?'тёмная тема':'светлая тема');
  app.append(h('div',{class:'screen'},
   h('div',{class:'head'},h('h2',null,'моё колесо'),tb),seg,viz,
