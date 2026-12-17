@@ -14,3 +14,5 @@
 
 ## Публикация
 GitHub Pages: Settings → Pages → Source: «Deploy from a branch», ветка `main`, папка `/ (root)`. Адрес вида `https://<логин>.github.io/life-fortune-wheel/` вставляется в @BotFather (`/newapp` или кнопка меню бота).
+
+<!-- build trigger -->
