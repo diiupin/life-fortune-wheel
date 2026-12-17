@@ -1,4 +1,4 @@
-/* Шрифт заголовков: положи файл Sexsmith.woff в assets/fonts/ (см. README). Без него работает запасной шрифт. */
+/* Шрифт заголовков: assets/fonts/Sexsmith.woff. Если файла нет, работает запасной шрифт. */
 @font-face{font-family:Sexsmith;src:url(../assets/fonts/Sexsmith.woff) format('woff');font-weight:400 700;font-display:swap}
 :root{--bg:#FFFBF7;--ink:#2C0D02;--mute:#6B4A3F;--line:#EADFD3;--orange:#FB4D00;--lilac:#CDB8E6;--blue:#D9EBFB}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}

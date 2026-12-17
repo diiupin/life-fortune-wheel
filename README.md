@@ -7,7 +7,7 @@
 ## Файлы
 - `index.html`, `css/style.css`, `js/aura.js` (аура и колесо), `js/app.js` (экраны)
 - `assets/dragon.jpg` — иллюстрация знакомства
-- `assets/fonts/Sexsmith.woff` — шрифт заголовков (в репозиторий не добавлен, пока не проверена лицензия на публичную раздачу; без него работает запасной шрифт)
+- `assets/fonts/Sexsmith.woff` — шрифт заголовков (из материалов Design University)
 
 ## Запуск локально
 `python3 -m http.server 8000`, затем открыть http://localhost:8000
