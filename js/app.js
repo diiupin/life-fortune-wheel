@@ -29,6 +29,7 @@ applyTheme();
 const buzz=()=>{try{tg&&tg.HapticFeedback&&tg.HapticFeedback.selectionChanged()}catch(e){}};
 function setBack(on){if(!tg||!tg.BackButton)return;try{tg.BackButton.offClick(goWheel);if(on){tg.BackButton.onClick(goWheel);tg.BackButton.show()}else tg.BackButton.hide()}catch(e){}}
 function goWheel(){location.hash='#wheel'}
+function markStarted(){state.started=true;save();try{tg&&tg.CloudStorage&&tg.CloudStorage.setItem('started','1')}catch(e){}}
 
 /* Экраны */
 function route(){
@@ -39,7 +40,7 @@ function route(){
  if(hash==='intro'){setBack(false);return intro()}
  if(/^s\d$/.test(hash)){setBack(true);return sphere(+hash[1])}
  setBack(false);
- if(hash==='wheel'||(state.started&&!hash))return wheel();
+ if(hash==='wheel'||(state.started&&!/^(s\d|wheel|intro)$/.test(hash)))return wheel();
  return intro();
 }
 const SLIDES=[
@@ -66,7 +67,7 @@ function intro(){
  let idx=0;
  const go=i=>{i=Math.max(0,Math.min(SLIDES.length-1,i));slider.scrollTo({left:i*slider.clientWidth,behavior:reduced?'auto':'smooth'})};
  const paint=()=>{[...dots.children].forEach((d,i)=>d.className=i===idx?'on':'');next.textContent=idx===SLIDES.length-1?'Начать':'Дальше';sec.textContent=idx===0?'Пропустить':'Назад'};
- const finish=()=>{state.started=true;save();goWheel()};
+ const finish=()=>{markStarted();goWheel()};
  slider.addEventListener('scroll',()=>{const i=Math.round(slider.scrollLeft/slider.clientWidth);if(i!==idx){idx=i;paint()}},{passive:true});
  slider.addEventListener('keydown',e=>{if(e.key==='ArrowRight')go(idx+1);if(e.key==='ArrowLeft')go(idx-1)});
  next.addEventListener('click',()=>idx===SLIDES.length-1?finish():go(idx+1));
@@ -96,7 +97,7 @@ function wheel(){
  pal.append(h('div',{class:'field'},h('label',{for:'hue'},'Оттенок ауры',h('b',null,'')),hue),chips,nm);
  const refresh=()=>{paintPal();paintList();if(aura)aura.update(state.now,labs(),state.seed,state.theme!=='light');else drawViz()};
  const shuf=h('button',{class:'text',onclick:()=>{state.seed=Math.floor(Math.random()*1e6);save();drawViz()}},'Другой узор');
- let reset=false;const rb=h('button',{class:'text',onclick:()=>{if(!reset){reset=true;rb.textContent='Точно удалить всё? Нажми ещё раз';return}const th2=state.theme;state=fresh();state.theme=th2;state.started=false;try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}if(location.hash==='#intro')route();else location.hash='#intro'}},'Начать заново');
+ let reset=false;const rb=h('button',{class:'text',onclick:()=>{if(!reset){reset=true;rb.textContent='Точно удалить всё? Нажми ещё раз';return}const th2=state.theme;state=fresh();state.theme=th2;state.started=false;try{localStorage.setItem(KEY,JSON.stringify(state));tg&&tg.CloudStorage&&tg.CloudStorage.removeItem('started')}catch(e){}if(location.hash==='#intro')route();else location.hash='#intro'}},'Начать заново');
  const tb=h('button',{class:'text',onclick:()=>{state.theme=state.theme==='light'?'dark':'light';save();applyTheme();tb.textContent=state.theme==='light'?'тёмная тема':'светлая тема';drawViz();paintList()}},state.theme==='light'?'тёмная тема':'светлая тема');
  app.append(h('div',{class:'screen'},
   h('div',{class:'head'},h('h2',null,'моё колесо'),tb),seg,viz,
@@ -167,4 +168,6 @@ function showMap(cv,theme){
  overlay.hidden=false;
 }
 window.addEventListener('hashchange',route);route();
+/* запасной флаг в облаке Telegram: если локальное хранилище очистилось, знакомство повторно не показываем */
+try{if(tg&&tg.CloudStorage&&!state.started)tg.CloudStorage.getItem('started',(err,v)=>{if(!err&&v==='1'&&!state.started){state.started=true;save();if(location.hash!=='#intro')route()}})}catch(e){}
 })();
