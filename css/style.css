@@ -43,8 +43,8 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 @media (prefers-reduced-motion:reduce){.spin,.polas i,.polas i::after{animation:none!important}.dots span{transition:none}}
 /* колесо */
 .head{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--seg);border-radius:22px;padding:3px;gap:3px}
-.seg button{min-height:38px;border-radius:19px;border:0;background:transparent;color:var(--mute);font-size:14px}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--seg);border-radius:22px;padding:3px;gap:3px}
+.seg button{min-height:38px;padding:0 6px;border-radius:19px;border:0;background:transparent;color:var(--mute);font-size:14px}
 .seg button[aria-pressed=true]{background:var(--bg);color:var(--ink);box-shadow:0 1px 3px #0006}
 .viz{display:flex;justify-content:center;align-items:center;margin:-6px -6px}
 .viz svg{display:block}
@@ -75,11 +75,53 @@ textarea::placeholder{color:var(--mute)}
 .wishes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .wish{position:relative;aspect-ratio:3/4;border-radius:8px;overflow:hidden;background:var(--panel)}
 .wish img{width:100%;height:100%;object-fit:cover;display:block}
-.wish button{position:absolute;top:4px;right:4px;width:32px;height:32px;min-height:32px;border-radius:16px;padding:0;background:#0B0A1Acc;color:#F6F0FA;border:0;font-size:18px}
+.wish .open{display:block;width:100%;height:100%;padding:0;border:0;border-radius:0;background:none}
+.wish .del{position:absolute;top:4px;right:4px;width:32px;height:32px;min-height:32px;border-radius:16px;padding:0;background:#0B0A1Acc;color:#F6F0FA;border:0;font-size:18px}
 .add{aspect-ratio:3/4;border:1px dashed var(--mute);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:30px;color:var(--mute);cursor:pointer}
 .add input{display:none}
 .field .add{justify-content:center}
 .spacer{flex:1}
+[hidden]{display:none!important}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+/* два колеса и разница */
+.gap{width:100%;display:flex;flex-direction:column;gap:14px;padding:10px 6px}
+.gap>p{text-align:center}
+.pair{display:grid;grid-template-columns:1fr 1fr}
+.pair figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:14px;color:var(--mute)}
+.diffs{display:flex;flex-direction:column}
+.diff{display:grid;grid-template-columns:1fr auto;gap:8px 12px;background:none;border:0;color:var(--ink);border-radius:0;padding:8px 2px;text-align:left}
+.diff .s{color:var(--mute)}
+.bar{grid-column:1/-1;height:6px;border-radius:3px;background:linear-gradient(to right,var(--c) var(--a),color-mix(in srgb,var(--c) 45%,transparent) var(--a) var(--b),var(--track) var(--b))}
+/* шаги */
+.steps button{padding:8px 2px;text-align:left}
+.steps .l{min-width:0;line-height:1.15}.steps .l span{overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere}
+.steps img{width:40px;height:40px;border-radius:8px;object-fit:cover;flex:none}
+.past{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px;font-size:15px;line-height:1.15}
+.past li{display:flex;justify-content:space-between;gap:14px}.past li span:first-child{overflow-wrap:anywhere}.past .mute{white-space:nowrap;font-size:14px}
+/* переключатель */
+.toggle{background:none;border:0;border-radius:0;color:var(--ink);justify-content:space-between;gap:16px;padding:0 2px;min-height:56px;text-align:left}
+.toggle small{display:block;margin-top:5px;font-size:14px;font-weight:400;color:var(--mute)}
+.toggle i{flex:none;width:48px;height:28px;border-radius:14px;background:var(--track);position:relative;transition:background .2s}
+.toggle i::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform .2s}
+.toggle[aria-checked=true] i{background:var(--accent)}.toggle[aria-checked=true] i::after{transform:translateX(20px)}
+/* виш-лист */
+.boards{display:flex;flex-direction:column;gap:22px}
+.board{position:relative}
+.tile{position:absolute;min-height:0;padding:0;border:0;border-radius:12px;overflow:hidden;background:var(--panel)}
+.tile img{width:100%;height:100%;object-fit:cover;display:block}
+.chaos .tile{border:5px solid #F6F0FA;border-radius:8px;box-shadow:0 8px 22px #0007}
+[data-theme=light] .chaos .tile{border-color:#fff;box-shadow:0 6px 18px #2c0d0230}
+.sph{background:none;border:0;border-radius:0;color:var(--ink);padding:0;min-height:44px;justify-content:flex-start;gap:12px}
+.sph .d{width:12px;height:12px;border-radius:50%;flex:none;box-shadow:0 0 10px currentColor}.sph .s{margin-left:auto;color:var(--mute);font-size:14px}
+.empty{flex:1;display:flex;flex-direction:column;justify-content:center;gap:20px;text-align:center;color:var(--mute);line-height:1.2;padding:40px 10px}
+/* желание и галерея */
+.photo{position:relative;display:block;align-self:center;max-width:100%}
+.photo img{display:block;max-width:100%;max-height:46dvh;border-radius:16px}
+.stamp{position:absolute;right:8px;bottom:14px;transform:rotate(-9deg);font:600 26px/1 Sexsmith,Georgia,serif;padding:7px 13px 9px;border-radius:10px;background:var(--accent);color:#2C0D02}
+.gallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 12px}
+.gallery button{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:6px;padding:0;border:0;border-radius:0;background:none;color:var(--ink);font-size:14px;text-align:left}
+.gallery .photo{width:100%;margin-bottom:4px}.gallery .photo img{width:100%;aspect-ratio:3/4;max-height:none;object-fit:cover}
+.gallery .stamp{font-size:20px}
 /* окно с картой */
 .overlay{position:fixed;inset:0;background:#05040ed9;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:20px;z-index:10}
 .overlay[hidden]{display:none}
